@@ -1,11 +1,22 @@
 import { NextResponse } from "next/server";
 import { getStore, saveStore, generateId } from "@/lib/store";
 import { BLOOD_GROUPS } from "@/lib/blood";
+import {
+  getPublicDemoStore,
+  IS_PUBLIC_DEMO,
+  publicWriteDenied,
+  toPublicDonor,
+} from "@/lib/publicDemo";
 
 export async function GET() {
   try {
-    const store = await getStore();
-    return NextResponse.json({ donors: store.donors });
+    const store = IS_PUBLIC_DEMO ? getPublicDemoStore() : await getStore();
+    return NextResponse.json(
+      {
+        donors: IS_PUBLIC_DEMO ? store.donors.map(toPublicDonor) : store.donors,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("GET /api/donors error:", err);
     return NextResponse.json({ error: "Failed to load donors." }, { status: 500 });
@@ -13,6 +24,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const denied = publicWriteDenied();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const name = String(body.name || "").trim();

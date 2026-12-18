@@ -19,6 +19,7 @@ export default function DonorsPage() {
     donors,
     loading,
     cityFilter,
+    readOnly,
     createDonor,
     updateDonor,
     deleteDonor,
@@ -166,24 +167,26 @@ export default function DonorsPage() {
                         <span>
                           {revealed ? `+91 ${donor.phone}` : maskPhone(donor.phone)}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => toggleReveal(donor.id)}
-                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
-                          title="Hospital desk demo toggle"
-                        >
-                          {revealed ? (
-                            <>
-                              <EyeOff className="h-3 w-3" />
-                              Hide
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="h-3 w-3" />
-                              Reveal
-                            </>
-                          )}
-                        </button>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(donor.id)}
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                            title="Hospital desk demo toggle"
+                          >
+                            {revealed ? (
+                              <>
+                                <EyeOff className="h-3 w-3" />
+                                Hide
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="h-3 w-3" />
+                                Reveal
+                              </>
+                            )}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

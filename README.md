@@ -2,6 +2,8 @@
 
 Voluntary emergency blood donor coordination platform built with **Next.js (App Router)**, **React Context API**, **Tailwind CSS**, REST API routes, and **Google Gemini AI**.
 
+**Live deployment:** [Open FirstDrop](https://firstdrop-sexh-bxp5sbju7-pravinkumarin.vercel.app/)
+
 ## The Problem
 During blood emergencies, hospitals and families rely on messy WhatsApp forwards that:
 - Lack verification (outdated forwards, missing hospital names, wrong numbers)

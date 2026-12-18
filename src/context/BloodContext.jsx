@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 
 const BloodContext = createContext(null);
+const readOnly = process.env.NODE_ENV === "production";
 
 export function BloodProvider({ children }) {
   const [requests, setRequests] = useState([]);
@@ -175,6 +176,7 @@ export function BloodProvider({ children }) {
     inventory,
     loading,
     error,
+    readOnly,
     cityFilter,
     setCityFilter,
     toast,

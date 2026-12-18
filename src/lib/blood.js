@@ -35,6 +35,10 @@ export function getCooldownDays(sex = "male") {
 }
 
 export function getEligibilityInfo(donor) {
+  if (donor?.eligibility) {
+    return donor.eligibility;
+  }
+
   if (!donor?.lastDonationDate) {
     return {
       eligible: true,
@@ -180,7 +184,9 @@ export function formatEmergencyAlert(request) {
     `Patient: ${request.patientName}`,
     `Hospital: ${request.hospitalName}, ${request.city}`,
     `Needed by: ${request.neededBy || "As soon as possible"}`,
-    `Contact: ${request.contactPhone}`,
+    `Contact: ${
+      request.contactPhone || "Contact the hospital blood bank directly"
+    }`,
     verifiedLine,
     `Voluntary donation only — zero payment permitted. Share via FirstDrop.`,
   ].join("\n");

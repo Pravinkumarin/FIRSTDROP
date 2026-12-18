@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import { getStore, saveStore, generateId } from "@/lib/store";
 import { BLOOD_GROUPS } from "@/lib/blood";
+import {
+  getPublicDemoStore,
+  IS_PUBLIC_DEMO,
+  publicWriteDenied,
+  toPublicRequest,
+} from "@/lib/publicDemo";
 
 export async function GET(request) {
   try {
-    const store = await getStore();
+    const store = IS_PUBLIC_DEMO ? getPublicDemoStore() : await getStore();
     const { searchParams } = new URL(request.url);
     const bloodGroup = searchParams.get("bloodGroup");
     const status = searchParams.get("status");
@@ -21,7 +27,12 @@ export async function GET(request) {
       items = items.filter((r) => r.city.toLowerCase() === city.toLowerCase());
     }
 
-    return NextResponse.json({ requests: items });
+    return NextResponse.json(
+      {
+        requests: IS_PUBLIC_DEMO ? items.map(toPublicRequest) : items,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("GET /api/requests error:", err);
     return NextResponse.json(
@@ -32,6 +43,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const denied = publicWriteDenied();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const patientName = String(body.patientName || "").trim();

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { parseEmergencyMessage } from "@/lib/ai";
+import { fallbackParseMessage, parseEmergencyMessage } from "@/lib/ai";
+import { IS_PUBLIC_DEMO } from "@/lib/publicDemo";
 
 export async function POST(request) {
   try {
@@ -13,8 +14,10 @@ export async function POST(request) {
       );
     }
 
-    const output = await parseEmergencyMessage(message);
-    return NextResponse.json(output);
+    const output = IS_PUBLIC_DEMO
+      ? { provider: "smart-fallback", result: fallbackParseMessage(message) }
+      : await parseEmergencyMessage(message);
+    return NextResponse.json(output, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("POST /api/ai/parse-message error:", err);
     return NextResponse.json(

@@ -1,16 +1,25 @@
 import { NextResponse } from "next/server";
 import { getStore, saveStore } from "@/lib/store";
 import { BLOOD_GROUPS } from "@/lib/blood";
+import {
+  getPublicDemoStore,
+  IS_PUBLIC_DEMO,
+  publicWriteDenied,
+  toPublicRequest,
+} from "@/lib/publicDemo";
 
 export async function GET(_request, context) {
   try {
     const { id } = await context.params;
-    const store = await getStore();
+    const store = IS_PUBLIC_DEMO ? getPublicDemoStore() : await getStore();
     const item = store.requests.find((r) => r.id === id);
     if (!item) {
       return NextResponse.json({ error: "Request not found." }, { status: 404 });
     }
-    return NextResponse.json({ request: item });
+    return NextResponse.json(
+      { request: IS_PUBLIC_DEMO ? toPublicRequest(item) : item },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("GET /api/requests/[id] error:", err);
     return NextResponse.json({ error: "Failed to load request." }, { status: 500 });
@@ -18,6 +27,9 @@ export async function GET(_request, context) {
 }
 
 export async function PATCH(request, context) {
+  const denied = publicWriteDenied();
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -81,6 +93,9 @@ export async function PATCH(request, context) {
 }
 
 export async function DELETE(_request, context) {
+  const denied = publicWriteDenied();
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const store = await getStore();

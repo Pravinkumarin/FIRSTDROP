@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { getStore, saveStore } from "@/lib/store";
 import { BLOOD_GROUPS } from "@/lib/blood";
+import { getPublicDemoStore, IS_PUBLIC_DEMO, publicWriteDenied } from "@/lib/publicDemo";
 
 export async function GET() {
   try {
-    const store = await getStore();
-    return NextResponse.json({ inventory: store.inventory });
+    const store = IS_PUBLIC_DEMO ? getPublicDemoStore() : await getStore();
+    return NextResponse.json(
+      { inventory: store.inventory },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("GET /api/inventory error:", err);
     return NextResponse.json({ error: "Failed to load inventory." }, { status: 500 });
@@ -13,6 +17,9 @@ export async function GET() {
 }
 
 export async function PATCH(request) {
+  const denied = publicWriteDenied();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const bloodGroup = String(body.bloodGroup || "").trim();
