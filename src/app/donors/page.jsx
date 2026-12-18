@@ -96,7 +96,7 @@ export default function DonorsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, area, city, ID..."
+            placeholder="Search ID, name, area, city, blood group..."
             className="w-full rounded-lg border border-zinc-300 py-2 pr-3 pl-9 text-sm outline-none focus:border-zinc-900"
           />
         </div>
