@@ -24,6 +24,7 @@ import {
   urgencyBadgeStyle,
   statusBadgeStyle,
   formatEmergencyAlert,
+  maskPhone,
 } from "@/lib/blood";
 import BloodBadge from "@/components/BloodBadge";
 import RequestFormModal from "@/components/RequestFormModal";
@@ -50,6 +51,7 @@ export default function RequestDetailPage({ params }) {
   const [rankError, setRankError] = useState("");
   const [copiedId, setCopiedId] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pingedIds, setPingedIds] = useState({});
 
   useEffect(() => {
     setRanking(null);
@@ -436,24 +438,42 @@ export default function RequestDetailPage({ params }) {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
+                      <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end">
                         <span className="tabular-nums text-xs font-bold text-zinc-900">
                           Score {entry.score}/100
                         </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleCopy(entry.donor.phone, entry.donor.id)
-                          }
-                          className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-                        >
-                          {copiedId === entry.donor.id ? (
-                            <Check className="h-3.5 w-3.5 text-emerald-600" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                          {entry.donor.phone}
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPingedIds((prev) => ({
+                                ...prev,
+                                [entry.donor.id]: true,
+                              }));
+                              showToast(
+                                `Alert queued for ${entry.donor.name} (phone stays masked until they accept)`
+                              );
+                            }}
+                            disabled={Boolean(pingedIds[entry.donor.id])}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
+                              pingedIds[entry.donor.id]
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                : "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800"
+                            }`}
+                          >
+                            {pingedIds[entry.donor.id] ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                Alerted
+                              </>
+                            ) : (
+                              "Send alert"
+                            )}
+                          </button>
+                          <span className="hidden text-[11px] text-zinc-400 tabular-nums sm:inline">
+                            {maskPhone(entry.donor.phone)}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   ))}

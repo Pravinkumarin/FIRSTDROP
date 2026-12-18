@@ -186,6 +186,12 @@ export function formatEmergencyAlert(request) {
   ].join("\n");
 }
 
+export function maskPhone(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length < 4) return "••••";
+  return `+91 ••••• •${digits.slice(-4)}`;
+}
+
 export function formatRelativeDate(dateStr) {
   if (!dateStr) return "Never";
   const d = new Date(dateStr);

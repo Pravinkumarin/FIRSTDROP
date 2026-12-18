@@ -14,14 +14,20 @@ export default function HospitalPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
-          Hospital Desk & Stock
-        </h1>
-        <p className="max-w-2xl text-sm text-zinc-600">
-          Live blood-unit inventory management for hospital blood banks. Adjust
-          units in real time and spot low-stock groups before emergencies hit.
-        </p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+            Hospital Desk & Stock
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-zinc-600">
+            Live blood-unit inventory management for hospital blood banks. Adjust
+            units in real time and spot low-stock groups before emergencies hit.
+          </p>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700">
+          <Building2 className="h-3.5 w-3.5 text-red-700" />
+          St. Martha&apos;s Blood Bank · Bengaluru
+        </span>
       </div>
 
       {/* Summary strip */}
